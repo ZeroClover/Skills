@@ -1,0 +1,4 @@
+interface:
+  display_name: "Tailscale API"
+  short_description: "Call the Tailscale API with cached OAuth access tokens."
+  default_prompt: "Use $tailscale-api to read or change tailnet state through the Tailscale API."
