@@ -45,7 +45,7 @@ The user reliably sees two things: your reply text and the question itself. Comm
 
 1. The question call contains, verbatim, every complete commit message under review, including the body when there is one. Put it in exactly one place: the question text, or a field the tool offers for multi-line previews. A per-option preview field gets the same content on every option, and the question text then stays a short question.
 2. The proposal is the messages and nothing else. Leave out file lists, diff stats, and change summaries: the file-selection rules already fixed what goes in, and extra content buries the message the user is approving. A proposed split is the one exception, because the user needs to see what each commit holds: give each commit one short scope line naming a few paths or a directory.
-3. Directly before the question call, write the same proposal in your reply, each message in its own fenced `text` block.
+3. Show each message once, in the question. Any reply text before the question call stays to a short line, such as which file-selection rule applied, without repeating the message: the user reads both, so a second copy only adds length.
 4. Before sending, read the question payload on its own: the user can read each exact message from it. Write the message itself wherever you would point to it ("the message above", "the draft").
 5. Commit exactly what was approved. If anything changes afterward, show the new version the same way and ask again.
 
@@ -62,4 +62,4 @@ If the user chose a PR option and HEAD is on a branch, ask whether to push under
 
 ## Report
 
-After committing, state which file-selection rule applied, each final commit message, and the stats from `git log --stat --oneline -n <number of commits>`. If a commit fails, give the raw error and a concrete next step.
+After committing, say in one sentence which file-selection rule applied, then show the output of `git log --stat --oneline -n <number of commits>`. That output already carries each subject, so write out a message separately only when it has a body. If a commit fails, give the raw error and a concrete next step.
