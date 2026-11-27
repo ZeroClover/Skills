@@ -24,8 +24,9 @@ Defaults:
 
 - Conventional Commits: `<type>(<scope>): <subject>`. Add a scope when it clarifies, preferring scopes the repository already uses.
 - English, whatever the conversation language, unless the user or the guidelines ask for another language.
-- A subject of about 72 characters; an accurate longer subject beats a vague short one.
-- Subject only for small fixes, single-file refactors, doc tweaks, and routine chores. Add a body when the change spans several components or its reason doesn't fit in the subject.
+- A single line: the subject alone, with no body. People read history through one-line views such as `git log --oneline`, and the diff already records which files and lines changed, so a body that restates it adds reading without adding information.
+- The subject names the main change in about 72 characters. When a commit does several things, name the one that matters most instead of listing them all; an accurate subject a little over 72 characters beats a vague shorter one.
+- Add a body only when a later reader would misjudge the commit without it: a reason the diff doesn't show, a breaking change, or a step others must take. Keep it to one to three short lines about why, and leave out per-file bullets, summaries of the diff, and restatements of the subject.
 
 ## Decide whether to confirm
 
@@ -42,16 +43,17 @@ On this path, decide any split yourself, commit, and push only if the user asked
 
 The user reliably sees two things: your reply text and the question itself. Command output, other tool calls, and your thinking are often collapsed or hidden, so a draft that exists only there never reaches the user. Every question that asks for approval therefore carries the proposal itself:
 
-1. The question call contains, verbatim, every complete commit message under review (subject and body) and the files each commit covers. Put it in exactly one place: the question text, or a field the tool offers for multi-line previews. A per-option preview field gets the same content on every option, and the question text then stays a short question.
-2. Directly before the question call, write the same proposal in your reply, each message in its own fenced `text` block.
-3. Before sending, read the question payload on its own: the user can reconstruct each exact commit from it. Write the content itself wherever you would point to it ("the message above", "the draft").
-4. Commit exactly what was approved. If anything changes afterward, show the new version the same way and ask again.
+1. The question call contains, verbatim, every complete commit message under review, including the body when there is one. Put it in exactly one place: the question text, or a field the tool offers for multi-line previews. A per-option preview field gets the same content on every option, and the question text then stays a short question.
+2. The proposal is the messages and nothing else. Leave out file lists, diff stats, and change summaries: the file-selection rules already fixed what goes in, and extra content buries the message the user is approving. A proposed split is the one exception, because the user needs to see what each commit holds: give each commit one short scope line naming a few paths or a directory.
+3. Directly before the question call, write the same proposal in your reply, each message in its own fenced `text` block.
+4. Before sending, read the question payload on its own: the user can read each exact message from it. Write the message itself wherever you would point to it ("the message above", "the draft").
+5. Commit exactly what was approved. If anything changes afterward, show the new version the same way and ask again.
 
 Ask through the agent's structured question tool so the user can answer by picking an option. Offer approve and reject choices, plus a free-form answer when the tool doesn't add one itself. If a rejection comes without direction, ask what to change. Without a question tool, end the turn with the proposal followed by the questions as a numbered list.
 
 ### Ask in one question call
 
-1. **The proposal.** Usually one commit message. When rule 3 selected the whole worktree and the changes form several logical commits, such as unrelated features or a fix mixed with a refactor, propose the split with each commit's files and message. If the user rejects a split without other direction, propose a single commit and ask again.
+1. **The proposal.** Usually one commit message. When rule 3 selected the whole worktree and the changes form several logical commits, such as unrelated features or a fix mixed with a refactor, propose the split with each commit's message and scope line. If the user rejects a split without other direction, propose a single commit and ask again.
 2. **After committing.** Push to the upstream, push and create a PR, push and create a draft PR, or don't push.
 
 ### Branch for a PR
