@@ -9,8 +9,8 @@ Read this when choosing the reviewer set, when a reviewer fails to start, or whe
 | Name | Harness | Model | Reasoning | Extra |
 |------|---------|-------|-----------|-------|
 | astra | pi | zero-aicoding-codex/gpt-6.2-astra | high | |
-| neon | agy (Antigravity CLI) | gemini-4-neon-xhigh | xhigh | `--dangerously-skip-permissions` |
-| fable | pi | zero-aicoding-claude/claude-fable-5-2 | high | |
+| gemini | agy (Antigravity CLI) | gemini-4-neon-xhigh | xhigh | `--dangerously-skip-permissions` |
+| claude | pi | zero-aicoding-claude/claude-opus-5-5 | xhigh | |
 | deepseek | pi | ollama-cloud/deepseek-v4.1-flash:1017 | max | |
 
 The Antigravity flag only reduces approval dialogs inside that reviewer. It does not widen what the reviewer may do, which the brief defines, and it does not change any permission set on the outer task.
@@ -21,9 +21,8 @@ Pass `--reviewers <file>` to `review_run.py start` with a JSON list:
 
 ```json
 [
-  {"name": "astra", "harness": "pi", "model": "zero-aicoding-codex/gpt-6.2-astra", "reasoning": "high",
-   "focus": "requirement omissions and acceptance evidence"},
-  {"name": "neon", "harness": "agy", "model": "gemini-4-neon-xhigh", "reasoning": "xhigh",
+  {"name": "astra", "harness": "pi", "model": "zero-aicoding-codex/gpt-6.2-astra", "reasoning": "high"},
+  {"name": "gemini", "harness": "agy", "model": "gemini-4-neon-xhigh", "reasoning": "xhigh",
    "extra_args": ["--dangerously-skip-permissions"]},
   {"name": "custom", "harness": "opencode", "model": "provider/model", "reasoning": "high",
    "args": ["--model", "provider/model", "--variant", "high"]}
@@ -34,7 +33,6 @@ Pass `--reviewers <file>` to `review_run.py start` with a JSON list:
 - `harness`: a Herdr agent kind (`herdr agent start --help` lists the possible values of `--kind`). Templates exist for `pi`, `agy`, `codex`, and `claude`; any other kind needs explicit `args`.
 - `model`, `reasoning`: always required, even when `args` is set explicitly, because the manifest and report header record them.
 - `cwd`: optional working directory for this reviewer's tab, used when its verification writes files (default: the run's worktree). Any temporary worktree you create for this is a batch resource: remove it after `cleanup`, or name it as remaining. A temporary worktree must contain the same content as the reviewed version: with uncommitted changes, `git worktree add` alone gives a clean checkout, so apply the diff and copy untracked files, or commit first. `start` records `cwd_version` and `cwd_matches_worktree_version` for such a reviewer (with the same exclusions mapped into the temporary worktree); `false` means its report describes different content than the round's stamp.
-- `focus`: optional extra emphasis for the shared brief's reviewer-to-focus table. It adds to the full review and never narrows it.
 
 Argument templates the script uses (all four verified on this machine through `herdr agent start`):
 
@@ -58,4 +56,4 @@ Evidence of what a reviewer runs, strongest first:
 
 ## When a reviewer is unavailable
 
-A reviewer that fails to start, never produces a report, or reports on the wrong version does not count as a completed review. Keep the configured identity: do not swap in another model or lower the reasoning level on your own. Run the remaining reviewers, finish their rounds, then report the missing reviewer with the recorded error (`manifest.json` → `reviewers[].error`, `screen_at_failure`, or `failed_starts`). The user decides whether to accept a reduced set or to retry. Running `start` again (without `--reviewers`, so the run's own set is used) retries any reviewer whose previous attempt failed: it closes the failed pane to free the agent name and starts again in a fresh tab. To change the harness, model, or reasoning of a reviewer that already started, give it a new name (and a new focus row) or start a new run; `start` refuses to alter or drop a started reviewer, so the manifest never disagrees with what is running.
+A reviewer that fails to start, never produces a report, or reports on the wrong version does not count as a completed review. Keep the configured identity: do not swap in another model or lower the reasoning level on your own. Run the remaining reviewers, finish their rounds, then report the missing reviewer with the recorded error (`manifest.json` → `reviewers[].error`, `screen_at_failure`, or `failed_starts`). The user decides whether to accept a reduced set or to retry. Running `start` again (without `--reviewers`, so the run's own set is used) retries any reviewer whose previous attempt failed: it closes the failed pane to free the agent name and starts again in a fresh tab. To change the harness, model, or reasoning of a reviewer that already started, give it a new name or start a new run; `start` refuses to alter or drop a started reviewer, so the manifest never disagrees with what is running.

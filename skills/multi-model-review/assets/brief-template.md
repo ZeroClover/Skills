@@ -68,17 +68,6 @@ A later request replaces an earlier one only where the two conflict or where it 
 
 Report an issue when you can state: the requirement or constraint, the location or condition, the expected-versus-actual difference and its impact, and evidence in its most direct form (a quoted requirement or spec line, a `file:line`, a command with its actual output, or a minimal counterexample). Classify each as blocking, non-blocking, or to-confirm. Style preferences, hypothetical risks without a concrete precondition, unmeasured performance guesses, and generalization or refactoring beyond the requirements are non-blocking at most. Pre-existing problems belong in the report only when this change triggers, amplifies, or makes them relevant to acceptance.
 
-## Additional focus per reviewer
-
-Every reviewer performs the full review above. In addition, apply the row for your own name:
-
-| Reviewer | Additional focus |
-|----------|------------------|
-| {{name}} | {{for example: requirement omissions and acceptance evidence}} |
-| {{name}} | {{boundaries and cross-module impact}} |
-| {{name}} | {{design consistency and scope control}} |
-| {{name}} | {{verification evidence and failure paths}} |
-
 ## Done when
 
 Your report exists at the report path with the six header lines, covers requirement coverage, the stage criteria, your verification, and your verdict. Reply with one line saying the report is written. If you cannot finish, write the report anyway with Verdict: INCOMPLETE and say what is missing.

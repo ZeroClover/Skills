@@ -17,7 +17,6 @@ Copy `assets/brief-template.md` to `<run-dir>/round-N/brief.md` and fill it from
 - Your self-verification: commands, actual results, and what remains unverified.
 - The operations reviewers may run this round and where they may write.
 - The stage criteria: the "Criteria for the brief" section of `references/stage-proposal.md` or `references/stage-implementation.md`, or the user's stated criteria for stage `other`.
-- The reviewer-to-focus table from the reviewer specs; each reviewer applies its own row on top of the full review.
 
 Keep the template's header lines and its fixed passages ("Your role", "Issue standard", "Done when") as written, so every reviewer in every run reads the same instructions. The script parses report headers, hashes the brief, and checks its "Version under review" line; it reads nothing else from the brief.
 
