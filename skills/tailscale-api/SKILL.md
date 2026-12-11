@@ -9,9 +9,9 @@ Send every Tailscale API call through `scripts/tailscale_api.py`. It authenticat
 
 ## Credentials
 
-The wrapper reads `TAILSCALE_OAUTH_CLIENT_ID` and `TAILSCALE_OAUTH_CLIENT_SECRET`. When both are unset, it runs `op read` on `op://CI/Tailscale OAuth Credentials/Client ID` and `op://CI/Tailscale OAuth Credentials/Client secret`. It reads credentials only while minting, so a 1Password approval prompt appears at most about once an hour.
+The wrapper reads `TAILSCALE_OAUTH_CLIENT_ID` and `TAILSCALE_OAUTH_CLIENT_SECRET`. When both are unset, it runs `op read` on `op://CI/Tailscale OAuth Credentials/Client ID` and `op://CI/Tailscale OAuth Credentials/Client secret`. It reads credentials only while minting. Use the configured 1Password service account for unattended runs.
 
-Never print, log, or write the client secret or an access token; `token` reports scope and expiry without them. If the wrapper exits 2 with a credential error, relay its message to the user: they supply the environment variables or sign in to 1Password.
+Never print, log, or write the client secret or an access token; `token` reports scope and expiry without them. If the wrapper exits 2 with a credential error, check `references/auth-and-scopes.md`. If access is still blocked, report the specific missing access without requesting credentials in chat.
 
 ## Making requests
 
@@ -61,6 +61,12 @@ Before the following requests, show the user the exact method, path, and body an
    uv run "$SPEC" list routes
    ```
    The spec is authoritative where it differs from the index.
+
+## Verify changes
+
+Check the affected resource against the requested outcome, including unrelated entries that a replacement must preserve. Use a read-back where supported. If the API only acknowledges a request, distinguish acceptance from a verified state change. After an ambiguous failure, stop before retrying if you cannot tell whether the write took effect.
+
+For one-time secrets, arrange direct delivery to the approved destination before sending the request. Verify delivery without displaying the value. If delivery fails, report the resource identifier when available and ask before creating another secret.
 
 ## Files
 

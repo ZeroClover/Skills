@@ -11,7 +11,7 @@ Scopes: `policy_file:read` to read, validate, and preview; `policy_file` to writ
    python3 "$T" request GET /tailnet/-/acl -H 'Accept: application/hujson' --show-headers > policy.hujson
    ```
    Note the `Etag` header from stderr, including its double quotes.
-2. **Edit the saved file**, changing only what the request needs and keeping comments, ordering, and unrelated rules.
+2. **Keep the fetched original for comparison.** Copy it to `policy.before.hujson`, then edit `policy.hujson`, preserving comments, ordering, and unrelated rules.
 3. **Validate the edited file.** This changes nothing on the server and runs the file's `tests`:
    ```bash
    python3 "$T" request POST /tailnet/-/acl/validate --data-file policy.hujson -H 'Content-Type: application/hujson'
@@ -24,13 +24,15 @@ Scopes: `policy_file:read` to read, validate, and preview; `policy_file` to writ
    python3 "$T" request POST /tailnet/-/acl/preview -q type=ipport -q previewFor=100.64.0.1:22 \
      --data-file policy.hujson -H 'Content-Type: application/hujson'
    ```
-5. **Get the user's approval.** Show the diff between the fetched and edited files and wait for approval before writing.
+5. **Get the user's approval.** Show `POST /tailnet/-/acl`, the exact proposed HuJSON body, and the diff against `policy.before.hujson`. Wait for approval of that version before writing.
 6. **Write it with the ETag** so the server rejects the write if someone else changed the file after step 1:
    ```bash
    python3 "$T" request POST /tailnet/-/acl --data-file policy.hujson \
      -H 'Content-Type: application/hujson' -H 'Accept: application/hujson' -H 'If-Match: "ETAG"'
    ```
    HTTP 412 means the file changed since step 1: fetch it again, reapply the edit, validate, and show the user the new diff. HTTP 400 carries validation or test errors. `If-Match: "ts-default"` writes only if the tailnet still has its untouched default file.
+
+7. **Check the saved policy.** Repeat the GET from step 1 into `policy.after.hujson`. Compare it with the approved policy and check the affected access rules. If the result differs, report the discrepancy before attempting another write.
 
 ## Other reads
 

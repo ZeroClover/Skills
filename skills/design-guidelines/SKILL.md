@@ -5,7 +5,7 @@ description: "Review or design pages, screens, and layouts so people can see wha
 
 # Design guidelines
 
-Make the piece look organized, and make the next action obvious. Robin Williams' *The Non-Designer's Design Book*, 4th edition (Peachpit, 2015; Chinese edition 《写给大家看的设计书》), covers visual organization. Steve Krug's *Don't Make Me Think, Revisited*, 3rd edition (New Riders, 2014), covers how people actually use screens. Ideas below name the book they come from. This file is the working set. Open a reference only for the topic you are changing.
+Identify the audience, what they should notice first, and what they need to do or understand. Use these goals to judge the design. Robin Williams' *The Non-Designer's Design Book*, 4th edition (Peachpit, 2015; Chinese edition 《写给大家看的设计书》), covers visual organization. Steve Krug's *Don't Make Me Think, Revisited*, 3rd edition (New Riders, 2014), covers how people actually use screens. Before changing layout, type, color, wording, navigation, or a test plan, open the relevant reference in the index.
 
 The user's request, the product's design system, and any accessibility requirement they name take precedence over this skill. For developer documentation, focus on layout and whether the text helps readers complete their task.
 
@@ -36,7 +36,9 @@ Krug, Chapters 1–5 and 9:
 
 ## Quick review
 
-Check the artifact the user will actually see. Mark each item pass, fail, or not applicable. For every fail, open the reference in the index and change the design.
+Inspect the rendered artifact at its intended size. For an interactive design, try the primary task with the keyboard. Mark each check pass, fail, or not applicable. Record missing evidence separately: a screenshot can show a label but cannot establish keyboard behavior.
+
+For each failure, open the relevant reference. In a critique, identify the affected element, explain how it interferes with the task, and recommend a specific fix. When asked to make changes, apply the fix and repeat the check on the updated artifact.
 
 **Layout (Williams)**
 
@@ -54,14 +56,14 @@ Check the artifact the user will actually see. Mark each item pass, fail, or not
 - Importance, grouping, and nesting are visible at a glance.
 - The layout follows a convention the audience already knows, or the new pattern explains itself.
 - Each choice is unambiguous. A hard choice has a short hint at the moment of the choice.
-- Removing half the words would leave the task intact.
+- Try cutting half the interface copy. Keep task-critical information and content people came to read.
 - On a deep page, the viewer can find the site identifier, the page name, the main sections, the local options, the current location, and search.
 - An entry screen answers what this is, what a person can do here, what is here, and why it is worth staying.
 - The primary task works from the keyboard, with field labels in place. Alt text matches the image's purpose: the action for a functional image, a longer equivalent for a chart or diagram, and an empty alt for decoration or a repeat of nearby text. Open [references/goodwill-and-access.md](references/goodwill-and-access.md) before writing those alternatives.
 
-Stop when each item passes, or when a remaining miss names a narrow constraint and what is still provided. A constraint does not drop keyboard operation, labels, text contrast, or alt text.
+Finish all available checks. For any unresolved or unverified item, name the constraint, what still works, and what remains to verify. A constraint does not drop keyboard operation, labels, text contrast, or alt text.
 
-If the remaining disagreement is about personal taste, run the small task test in [references/usability-testing.md](references/usability-testing.md). Another visual variant will not settle it.
+If a disagreement about taste turns on whether people can complete a task, use [references/usability-testing.md](references/usability-testing.md). Without participants, propose the test and name the observation that would settle the question.
 
 ## Index
 

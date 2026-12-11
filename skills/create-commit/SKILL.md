@@ -8,6 +8,8 @@ allowed-tools: Bash(git *)
 
 Select the changes in scope, draft commit message(s), pause for approval in interactive sessions before mutating Git state, create the commit(s) and any requested push or PR, and finish with a minimal commit confirmation.
 
+For a draft-only request, complete steps 1 and 2 and return the message without changing Git state.
+
 ## 1. Determine scope and plan splits
 
 Inspect the repository state without staging or committing yet. Use the first matching scope:
@@ -16,7 +18,7 @@ Inspect the repository state without staging or committing yet. Use the first ma
 2. **Staged changes:** the index already has staged changes -> include only what is staged.
 3. **Whole worktree:** nothing is staged -> include all modified, deleted, and untracked files.
 
-Stop and report `git status` if a named path does not exist or has no changes, or if there is nothing to commit.
+Stop and report `git status` if a named path is absent from both Git and disk, has no changes, or there is nothing to commit. A tracked deletion counts as a change. For a partially staged file, draft from its working-tree content under named-file scope and from the index under staged scope.
 
 **Splitting commits:** Consider splitting only under whole-worktree scope, and only when the worktree mixes clearly unrelated changes (such as a bugfix alongside an unrelated feature or docs overhaul). Keep cohesive code, test, and doc edits for the same change in one commit.
 
@@ -67,11 +69,13 @@ Only when the user chose a PR or draft PR:
 
 ## 4. Execute the commit
 
-Commit the exact approved message(s) without bypassing hooks (`--no-verify`):
+Recheck the selected changes before committing. If they differ from the approved scope, confirm the revised proposal first. Commit the exact approved message(s) without bypassing hooks (`--no-verify`):
 
 - **Named files:** If any named path is untracked, stage those untracked paths first (`git add -- <untracked>`), then run `git commit --only ... -- <files>` so other staged changes remain untouched.
 - **Staged changes:** Commit the index directly (`git commit ...`).
 - **Whole worktree:** For a single commit, run `git add -A` then `git commit ...`. For a split, stage each commit's paths separately (`git add -- <paths>`) before each `git commit ...`.
+
+Before pushing, verify each recorded message and its paths against the proposal. Stop before publishing if they differ and report the mismatch.
 
 ## 5. Report the outcome
 

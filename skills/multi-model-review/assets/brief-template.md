@@ -50,6 +50,8 @@ A later request replaces an earlier one only where the two conflict or where it 
 
 ## Self-verification already performed
 
+Treat these results as evidence to check, not a verdict. If a result conflicts with what you observe, identify the version, input, or condition that accounts for the difference, or state what would resolve it.
+
 {{Commands run, actual results, and what remains unverified.}}
 
 ## Authorized operations for this round
@@ -70,4 +72,4 @@ Report an issue when you can state: the requirement or constraint, the location 
 
 ## Done when
 
-Your report exists at the report path with the six header lines, covers requirement coverage, the stage criteria, your verification, and your verdict. Reply with one line saying the report is written. If you cannot finish, write the report anyway with Verdict: INCOMPLETE and say what is missing.
+Finish all independent checks even if one is blocked. Write the report at the assigned path with the six header lines, requirement coverage, stage criteria, verification results, and verdict. If you cannot finish, still write the report with Verdict: INCOMPLETE and identify the missing evidence. Check the saved report before replying with one line confirming it was written. If the write fails, report the failure instead.

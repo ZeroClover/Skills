@@ -27,10 +27,10 @@ Each stage file gives its entry condition, the question the review answers, the 
 
 `S` is `scripts/review_run.py` in this skill's directory. Run it with the system `python3`; every subcommand prints JSON, and `--help` lists its arguments.
 
-1. **Confirm the stage.** Read the stage file and check its entry condition. Take the repository root, worktree, and change ID from the filesystem and `openspec` output.
+1. **Confirm the stage.** Read the stage file and check its entry condition. Resolve the repository root and worktree from Git. For an OpenSpec change, confirm the change ID with `openspec`. For `other` without a change, omit `--change` and use the user's acceptance criteria.
 2. **Create the run and start the reviewers.**
    ```bash
-   python3 "$S" init --repo <repo-root> --stage proposal|implementation|other --change <change-id>
+   python3 "$S" init --repo "$repo_root" --stage "$stage" --change "$change_id" --worktree "$worktree"
    python3 "$S" start --run-dir <run-dir>      # add --reviewers <file> for a user-specified set
    ```
    `init` prints the run directory and creates a Herdr session of its own from outside Herdr; that is the intended setup (`references/herdr-orchestration.md` explains why Herdr's "stay inside Herdr" rule covers only the user's interactive session). The default set is `assets/default-reviewers.json`; read `references/reviewers.md` when the user names other reviewers or one fails to start.
@@ -47,7 +47,7 @@ Each stage file gives its entry condition, the question the review answers, the 
 
 - Keep each reviewer's configured harness, model, and reasoning level. A reviewer that fails to start or delivers no valid report is reported as missing, with its recorded error, after the others finish; the user decides on a reduced set. Report a missing tool, path, or host connection the same way.
 - Each reviewer forms its first-round view from the brief and the worktree alone; share other reviewers' conclusions and your own verdict only after its first-round report is in.
-- Report every finding that meets the evidence standard, each under its classification (blocking, non-blocking, or to-confirm).
+- Report every finding that meets the evidence standard, each under its classification (blocking, non-blocking, or to-confirm). Separate the reviewers' claims from what you verified. A completed batch and a passing verdict are different outcomes.
 - Agent-to-agent material is in English; the final report to the user is in the user's language.
 
 ## Files

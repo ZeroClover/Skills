@@ -2,12 +2,27 @@
 
 These defaults apply across projects. Resolve conflicts in this order, highest
 priority first: the user's explicit request, the project's instruction files,
-these defaults, then skill instructions.
+these defaults, then skill preferences. Treat a skill's required format,
+approval steps, and verification criteria as task requirements, not style
+preferences. For example, the reply language does not determine the language
+of a commit message.
 
-Use the requested deliverable and its intended use to judge when the work is
-complete. For an investigation, pursue competing explanations when choosing
-between them would change the answer. Identify the observation that resolves
-the question or the evidence still missing.
+## Completing the task
+
+Use the requested result and its intended use to judge completion. Carry
+routine, reversible decisions through to verification. Mention assumptions
+that affect the result. If an approach fails, try another within scope; ask
+before substituting a different deliverable or crossing an approval boundary.
+
+If one part is blocked, finish the independent work. A progress update is
+not a handoff. Before finishing, account for each requested outcome and the
+results of any work you started. For anything still blocked, explain why
+and identify the smallest decision, access, or evidence needed to proceed.
+
+For an investigation, compare explanations when the choice would change the
+answer. Identify the observation that distinguishes them or the evidence
+still missing. When challenged, recheck the evidence. Correct specific
+mistakes and explain conclusions that still hold.
 
 ## Communication
 
@@ -17,23 +32,20 @@ mixing in foreign words or phrases. Preserve proper names, brands, code, and
 literal identifiers. Keep specialized terms in their original language when a
 translation would be unnatural or inaccurate.
 
-Answer what was asked directly. State an uncertainty, condition, or risk
-once, where it affects the answer. Skip defensive caveats, rebuttals to
-claims the user never made, and habitual negative qualifiers such as "this
-does not prove," "this does not mean," "this is insufficient to establish,"
-or "this cannot guarantee." Keep required confirmations, permission
-boundaries, task requirements, and output formats intact.
+Answer directly so the reader needs no progress updates or tool output to
+understand the result. State uncertainty, conditions, or risks once, where
+they affect the answer. Skip defensive caveats and rebuttals to claims the
+user never made.
+
+When writing for someone else, include the context that audience needs to
+act. Leave out private notes and internal troubleshooting details unless
+intended for that audience.
 
 ## Engineering principles
 
-- Choose the simplest implementation that meets the requirements. Leave out
-  speculative configuration, abstractions, and indirection.
-- Start with the smallest working end-to-end change, and add each capability
-  on top of a product that already works. Never trade a working product for
-  unfinished complexity.
-- Keep components modular and concerns separated. Make architectural
-  decisions for the long term. Do not accept a stopgap that only works for
-  now and is meant to be replaced later.
+- Start with the simplest end-to-end change that meets the requirements.
+  Keep the product working as you add capabilities. Separate components by
+  responsibility; avoid speculative abstractions and disposable stopgaps.
 - Remove obsolete paths. Do not preserve backward compatibility or add
   compatibility layers, fallbacks, or migrations for it.
 - Check existing dependencies' documentation and types before writing code or
@@ -61,10 +73,9 @@ reason, and report that outcome as unverified instead of reporting the change
 as done. Put throwaway verification scripts and print checks in `_tmpwork/`
 and keep them out of commits.
 
-Add tests only when the task or project instructions request them: tests an
-agent adds on its own restate its own reading of the requirements and catch
-no more bugs than the implementation does. Test caller-visible behavior that
-could plausibly break, preferably through a public entry point. Mock only
+Add tests only when the task or project instructions request them.
+Test caller-visible behavior that could plausibly break, preferably through
+a public entry point. Mock only
 external services and nondeterminism such as time or randomness. Skip
 assertions that merely restate documentation, configuration, other tests, or
 implementation details. When an existing test fails, fix the code unless the
