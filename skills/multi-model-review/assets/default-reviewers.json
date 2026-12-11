@@ -19,9 +19,9 @@
     "reasoning": "xhigh"
   },
   {
-    "name": "deepseek",
+    "name": "muse",
     "harness": "pi",
-    "model": "ollama-cloud/deepseek-v4.1-flash:1017",
+    "model": "zero-ai/muse-ember-1.1",
     "reasoning": "max"
   }
 ]

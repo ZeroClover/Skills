@@ -11,7 +11,7 @@ Read this when choosing the reviewer set, when a reviewer fails to start, or whe
 | astra | pi | zero-aicoding-codex/gpt-6.2-astra | high | |
 | gemini | agy (Antigravity CLI) | gemini-4-neon-xhigh | xhigh | `--dangerously-skip-permissions` |
 | claude | pi | zero-aicoding-claude/claude-opus-5-5 | xhigh | |
-| deepseek | pi | ollama-cloud/deepseek-v4.1-flash:1017 | max | |
+| muse | pi | zero-ai/muse-ember-1.1 | max | |
 
 The Antigravity flag only reduces approval dialogs inside that reviewer. It does not widen what the reviewer may do, which the brief defines, and it does not change any permission set on the outer task.
 
