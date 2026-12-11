@@ -38,4 +38,4 @@ Do not teach the names of widgets. People who already know what a radio button i
 
 ## Go deeper
 
-Chapter 5 is short. Use it, with its before-and-after survey, when a team believes the introductory paragraph is required. For the wording of form questions, Krug points to Caroline Jarrett's *Forms that Work*. For documentation voice once you have decided the words should exist, follow the `docs-style` skill.
+Chapter 5 is short. Use it, with its before-and-after survey, when a team believes the introductory paragraph is required. For the wording of form questions, Krug points to Caroline Jarrett's *Forms that Work*.

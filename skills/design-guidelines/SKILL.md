@@ -7,7 +7,7 @@ description: "Review or design pages, screens, and layouts so people can see wha
 
 Make the piece look organized, and make the next action obvious. Robin Williams' *The Non-Designer's Design Book*, 4th edition (Peachpit, 2015; Chinese edition 《写给大家看的设计书》), covers visual organization. Steve Krug's *Don't Make Me Think, Revisited*, 3rd edition (New Riders, 2014), covers how people actually use screens. Ideas below name the book they come from. This file is the working set. Open a reference only for the topic you are changing.
 
-The user's request, the product's design system, and any accessibility requirement they name take precedence over this skill. For developer-documentation voice, follow the `docs-style` skill. Use this skill to judge layout and whether the words need to be there.
+The user's request, the product's design system, and any accessibility requirement they name take precedence over this skill. For developer documentation, focus on layout and whether the text helps readers complete their task.
 
 ## Which book leads
 
