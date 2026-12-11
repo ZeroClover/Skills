@@ -2,7 +2,7 @@
   {
     "name": "astra",
     "harness": "pi",
-    "model": "zero-aicoding-codex/gpt-6.2-astra",
+    "model": "zero-aicoding-codex/gpt-6.3-astra",
     "reasoning": "high"
   },
   {

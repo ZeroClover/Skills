@@ -8,7 +8,7 @@ Read this when choosing the reviewer set, when a reviewer fails to start, or whe
 
 | Name | Harness | Model | Reasoning | Extra |
 |------|---------|-------|-----------|-------|
-| astra | pi | zero-aicoding-codex/gpt-6.2-astra | high | |
+| astra | pi | zero-aicoding-codex/gpt-6.3-astra | high | |
 | gemini | agy (Antigravity CLI) | gemini-4-neon-xhigh | xhigh | `--dangerously-skip-permissions` |
 | claude | pi | zero-aicoding-claude/claude-opus-5-5 | xhigh | |
 | muse | pi | zero-ai/muse-ember-1.1 | max | |
@@ -21,7 +21,7 @@ Pass `--reviewers <file>` to `review_run.py start` with a JSON list:
 
 ```json
 [
-  {"name": "astra", "harness": "pi", "model": "zero-aicoding-codex/gpt-6.2-astra", "reasoning": "high"},
+  {"name": "astra", "harness": "pi", "model": "zero-aicoding-codex/gpt-6.3-astra", "reasoning": "high"},
   {"name": "gemini", "harness": "agy", "model": "gemini-4-neon-xhigh", "reasoning": "xhigh",
    "extra_args": ["--dangerously-skip-permissions"]},
   {"name": "custom", "harness": "opencode", "model": "provider/model", "reasoning": "high",
@@ -48,7 +48,7 @@ Argument templates the script uses (all four verified on this machine through `h
 Evidence of what a reviewer runs, strongest first:
 
 1. `argv` returned by `agent start`, recorded in `manifest.json` under `reviewers[].argv` (`argv_source` indicates whether it came from Herdr's response or, after a trust dialog, from the requested arguments; `agent get` does not return `argv`, so after a dialog the requested arguments plus the status line are the strongest evidence available).
-2. The harness status line in the pane, for example `gpt-6.2-astra • high` in pi, `Gemini 4 Neon · xhigh` in Antigravity, or `GPT-6.2-Astra high` in Codex; `start` stores the pane's last lines under `screen_after_start`.
+2. The harness status line in the pane, for example `gpt-6.3-astra • high` in pi, `Gemini 4 Neon · xhigh` in Antigravity, or `GPT-6.3-Astra high` in Codex; `start` stores the pane's last lines under `screen_after_start`.
 3. The process command line (`process_cmdline`), only where the harness keeps it: Antigravity does; pi rewrites it to a bare `pi`.
 4. Never the model's own statement about what it is.
 
