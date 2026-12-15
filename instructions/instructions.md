@@ -150,5 +150,3 @@ and `gh run view <id> --log-failed`. For data these commands omit, use
 Use web access for GitHub data only when `gh` is missing or unauthenticated,
 or when the user requests it. Normal web access is fine for documentation,
 blogs, wikis, and changelogs hosted elsewhere.
-
-@/Users/zero/.codex/RTK.md
