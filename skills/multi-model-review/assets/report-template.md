@@ -12,6 +12,7 @@ Keep the six header lines above exactly in this form. The orchestrator parses th
 ## Scope and verification
 
 - Requirement coverage: whether the brief's effective-requirements list faithfully covers the original user requests; name each omission, drift, or unmarked interpretation.
+- Dimensions checked: confirm which review dimensions from the brief were inspected (note any dimension that had no findings, without inventing issues).
 - Inspected: files, specs, commands, and interfaces, with the version.
 - Verification run: each command with its actual result.
 - Unverified: each area you could not check, with the reason, so it is counted as unverified.
@@ -20,18 +21,18 @@ Keep the six header lines above exactly in this form. The orchestrator parses th
 
 Issues that prevent acceptance of the current stage. Give each a stable ID (`{{reviewer_name}}-B1`, `-B2`, ...) and state:
 
-- Requirement or constraint it violates, quoted or referenced to its source.
+- Review dimension and the requirement or constraint it violates, quoted or referenced to its source.
 - Location and the condition under which it occurs.
 - Expected versus actual behavior, and the impact.
-- Evidence in its most direct form: a quoted requirement or spec line, a `file:line`, a command with its actual output, or a minimal counterexample.
+- Evidence in its most direct form: a quoted requirement or spec line, a `file:line`, a command with its actual output, a minimal counterexample, or for external dependencies the evidence source and level (source code > live call > official docs > community docs/examples) or lack of a stable interface.
 
 ## Non-blocking findings
 
-Improvements, risks, and inconsistencies that do not block acceptance (`{{reviewer_name}}-N1`, ...), with the same fields.
+Improvements, risks (including reliance on unstable external interfaces or opaque internal behavior when acceptable as a documented risk), and inconsistencies that do not block acceptance (`{{reviewer_name}}-N1`, ...), with the same fields.
 
 ## Items to confirm
 
-Important points you could not settle with available evidence (`{{reviewer_name}}-Q1`, ...). State what information or experiment would settle each.
+Important points you could not settle with available evidence — including unverified external dependency behavior or missing rationale for unrequested additions (`{{reviewer_name}}-Q1`, ...). State what information, evidence, or experiment would settle each.
 
 ## Conclusion
 

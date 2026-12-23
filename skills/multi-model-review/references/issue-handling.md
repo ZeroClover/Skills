@@ -14,7 +14,7 @@ Verify every issue yourself: read the requirement text, code path, or spec, or r
 - Partly confirmed: state which part holds, fix that part, and record why the rest does not apply.
 - Not confirmed or not applicable: record the specific evidence.
 
-An issue is never decided by how many reviewers raised it, how strongly it was worded, or your own first impression. Decide it from original requirements, code paths, observed interface behavior, or a targeted experiment. For a disagreement you cannot settle, ask a reviewer who did not raise it to check the specific question.
+An issue is never decided by how many reviewers raised it, how strongly it was worded, or your own first impression. Decide it from original requirements, code paths, observed interface behavior, or a targeted experiment — for external services, interfaces, and libraries, weigh evidence in decreasing order of strength (source code > live calls/probes > official docs > community docs/examples). For a disagreement you cannot settle, ask a reviewer who did not raise it to check the specific question.
 
 When two exchanges on the same dispute add no new evidence, stop debating. Fix what is confirmed and has a clear path. For an important doubt that remains, report its impact, the missing information, and the decision the user has to make; do not mark it resolved or false.
 
@@ -57,6 +57,6 @@ Write it in the user's language. Cover, in this order, each item as a fact with 
 - Each reviewer: configured harness, model, reasoning level (from argv), and whether it completed.
 - Fixed issues with the verification performed.
 - Main rejected opinions with the evidence behind the rejection.
-- Open items and decisions needed.
+- Open items, accepted risks (such as reliance on unstable external interfaces or opaque internal behavior), and decisions needed.
 - Resource cleanup result (session stopped and deleted, or what remains and why).
 - The stage's final decision, as its stage file words it (`references/stage-proposal.md` or `references/stage-implementation.md`), or against the user's criteria for stage `other`.

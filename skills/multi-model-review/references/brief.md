@@ -12,13 +12,13 @@ Copy `assets/brief-template.md` to `<run-dir>/round-N/brief.md` and fill it from
 
 - The user's original requests, verbatim and in order, inside the tagged block. The reviewers' first job is to check your effective-requirements list against this original text, so it stays complete alongside your summary.
 - The effective-requirements table: source, status (effective, superseded, or inferred), and the spec or acceptance method for each. A later request replaces an earlier one only where the two conflict or where it says so; compatible earlier requirements stay in force. Mark anything you could not settle from the original text as inferred.
-- The change under review, its dependencies, non-goals, and related concurrent work.
-- Field evidence: environment facts, observed interface behavior, timestamps, redacted results, and still-unverified assumptions. Redact credential values and describe what they grant. When a reviewer must re-probe, provide access through the existing controlled channel; secrets stay out of OpenSpec files, reports, and prompts.
+- The change under review, its dependencies, non-goals, related concurrent work, and any design or implementation choices beyond the user's explicit requests together with why each was made.
+- Field evidence: environment facts, evidence for external services, interfaces, and libraries with source type (strongest to weakest: source code, live calls/probes, official docs, community docs/examples), any unstable interfaces or opaque internal behaviors relied upon, timestamps, redacted results, and still-unverified assumptions. Redact credential values and describe what they grant. When a reviewer must re-probe, provide access through the existing controlled channel; secrets stay out of OpenSpec files, reports, and prompts.
 - Your self-verification: commands, actual results, and what remains unverified.
 - The operations reviewers may run this round and where they may write.
 - The stage criteria: the "Criteria for the brief" section of `references/stage-proposal.md` or `references/stage-implementation.md`, or the user's stated criteria for stage `other`.
 
-Keep the template's header lines and its fixed passages ("Your role", "Issue standard", "Done when") as written, so every reviewer in every run reads the same instructions. The script parses report headers, hashes the brief, and checks its "Version under review" line; it reads nothing else from the brief.
+Keep the template's header lines and its fixed passages ("Your role", "Review dimensions", "Issue standard", "Done when") as written, so every reviewer in every run reads the same instructions. The script parses report headers, hashes the brief, and checks its "Version under review" line; it reads nothing else from the brief.
 
 ## Language
 

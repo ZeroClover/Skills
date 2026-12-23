@@ -10,7 +10,7 @@
 - OpenSpec change: {{change_id or "none"}} at {{change_dir}}
 - Report path: given in your prompt. Use the header block from {{skill_dir}}/assets/report-template.md.
 
-{{Orchestrator: fill the {{...}} fields and the variable sections in English, quoting the user's requests verbatim in their original language; leave "Your role", "Issue standard", and "Done when" as written. Delete this line.}}
+{{Orchestrator: fill the {{...}} fields and the variable sections in English, quoting the user's requests verbatim in their original language; leave "Your role", "Review dimensions", "Issue standard", and "Done when" as written. Delete this line.}}
 
 ## Your role
 
@@ -40,13 +40,14 @@ A later request replaces an earlier one only where the two conflict or where it 
 
 - Scope: {{what this task covers}}
 - Non-goals: {{what it intentionally excludes}}
+- Unrequested design or implementation choices (and why): {{anything done beyond the user's explicit requests with its justification, or "none"}}
 - Changed set: {{files or artifacts; for a proposal, the change directory contents}}
 - Existing specs, code, and interfaces it depends on: {{paths}}
 - Related concurrent tasks or shared modules: {{list or "none known"}}
 
 ## Field evidence
 
-{{Environment facts, interface behavior observed, query timestamps, redacted results, and assumptions not yet verified. Redact credential values; keep what access they represent.}}
+{{Environment facts, evidence for external services/interfaces/libraries with source type (source code, live call, official docs, community docs/examples), unstable interfaces or opaque internal behaviors relied upon, query timestamps, redacted results, and assumptions not yet verified. Redact credential values; keep what access they represent.}}
 
 ## Self-verification already performed
 
@@ -66,10 +67,29 @@ Treat these results as evidence to check, not a verdict. If a result conflicts w
 
 {{Paste the "Criteria for the brief" section of {{skill_dir}}/references/stage-proposal.md or stage-implementation.md; for stage other, the user's stated completion criteria.}}
 
+## Review dimensions
+
+Inspect the work under review across every dimension below, proportionate to the current stage (for proposals, judge the plan as a plan; for implementations, judge actual code and observed behavior):
+
+- **Fact-checking (external dependencies):** Wherever the design or implementation relies on an external service, interface, tool, or library, verify that the usage, contracts, and assumptions rest on strong evidence. Evidence strength decreases in this order: (1) source code, (2) live calls or observed probes, (3) official documentation, (4) community documentation and real-world project examples. Check the strongest primary source accessible within your authorized operations instead of relying on memory or summaries, and flag claims backed by weak or missing evidence. Where no stable interface exists, or the design relies on opaque internal behavior (undocumented fields, private APIs, fragile output parsing, unguaranteed side effects), explicitly call it out as a risk.
+- **Design evaluation (requirement fit and scope):** Verify that the design or implementation satisfies the user's original requests in `<user_requests>` at full strength, without omissions, drift, or silent weakening. For any design choice, feature, abstraction, or implementation the user did not ask for, check whether it clearly explains why it is needed and whether that rationale holds; flag unexplained or unjustified additions.
+- **Security:** Check for obvious security vulnerabilities and departures from relevant security best practices (such as injection, unsafe command or path handling, broken auth/authz or trust boundaries, secret exposure in code/logs/errors, or insecure defaults). Respect a lowered security standard only where the user explicitly requested or accepted it in `<user_requests>`, and verify that the relaxation stays within that exact scope.
+- **Over-engineering and brittle coupling:** Check for unnecessary complexity — such as heavy redundant design for vanishingly unlikely scenarios, excessive defensive or protective logic for hypothetical situations the user never mentioned, or speculative abstractions and compatibility layers. Also check whether implementations are overly coupled to other structures, or implicitly depend on assumed values, formats, ordering, or unguaranteed behaviors.
+- **Performance:** Check whether the design or implementation can adopt a better approach to improve performance (such as better complexity, fewer I/O or network round-trips, or less redundant work) without compromising security or losing functionality. Also check whether excessive boundary checks, repeated validation, or defensive code on hot or repeated paths degrade performance. Ground every performance finding in a concrete mechanism (hot path, complexity, call amplification, or measurement).
+- **Correctness and realistic failure modes:** Trace actual execution paths for logic bugs, reachable edge cases, error propagation, state consistency across partial failures or retries, and resource cleanup (handles, locks, subprocesses, temp state). Flag silent error swallowing, corrupted partial state, or misleading success statuses, grounded in realistic preconditions rather than speculative scenarios.
+- **Integration and blast radius:** Look beyond the local diff into callers, consumers, shared modules, schemas, configuration, and specs. Flag broken contracts, regressions in dependent code, docs or specs that drifted from the implementation, and obsolete or dead paths left behind.
+- **Verification and test validity:** Check whether tests and verification steps exercise the real entry point and caller-visible behavior rather than mocking away the logic under test, asserting tautologies, or skipping key paths. For proposals, check whether planned verification can actually prove the requirements and test the riskiest assumptions.
+
+How to inspect:
+
+- Verify from primary sources — read actual files, callers, dependency code/types, and authorized command outputs instead of taking the brief's summary, author comments, or your own memory at face value. When a claim cannot be checked within your authorized operations, report it as `to-confirm` or unverified and state what evidence would settle it.
+- Inspect every dimension, but report an issue only when it meets the issue standard below; do not manufacture findings to fill a dimension that has no real issue.
+- Keep your own suggested fixes proportionate to concrete problems: never recommend speculative abstractions, premature micro-optimizations, redundant defensive code, or unrequested scope.
+
 ## Issue standard
 
-Report an issue when you can state: the requirement or constraint, the location or condition, the expected-versus-actual difference and its impact, and evidence in its most direct form (a quoted requirement or spec line, a `file:line`, a command with its actual output, or a minimal counterexample). Classify each as blocking, non-blocking, or to-confirm. Style preferences, hypothetical risks without a concrete precondition, unmeasured performance guesses, and generalization or refactoring beyond the requirements are non-blocking at most. Pre-existing problems belong in the report only when this change triggers, amplifies, or makes them relevant to acceptance.
+Report an issue when you can state: the review dimension and violated requirement or constraint, the location or condition, the expected-versus-actual difference and its impact, and evidence in its most direct form (a quoted requirement or spec line, a `file:line`, a command with its actual output, a minimal counterexample, or the evidence level / lack of a stable interface for an external dependency). Classify each as blocking, non-blocking, or to-confirm; always report reliance on unstable interfaces or opaque internal behavior as an explicit risk (blocking if undisclosed or breaking acceptance, non-blocking when documented and acceptable). Style preferences, hypothetical risks without a concrete precondition, ungrounded performance guesses, and generalization or refactoring beyond the requirements are non-blocking at most. Pre-existing problems belong in the report only when this change triggers, amplifies, or makes them relevant to acceptance.
 
 ## Done when
 
-Finish all independent checks even if one is blocked. Write the report at the assigned path with the six header lines, requirement coverage, stage criteria, verification results, and verdict. If you cannot finish, still write the report with Verdict: INCOMPLETE and identify the missing evidence. Check the saved report before replying with one line confirming it was written. If the write fails, report the failure instead.
+Finish all independent checks even if one is blocked. Write the report at the assigned path with the six header lines, requirement coverage, review dimensions, stage criteria, verification results, and verdict. If you cannot finish, still write the report with Verdict: INCOMPLETE and identify the missing evidence. Check the saved report before replying with one line confirming it was written. If the write fails, report the failure instead.
