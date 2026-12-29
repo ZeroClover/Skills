@@ -34,7 +34,7 @@ Each stage file gives its entry condition, the question the review answers, the 
    python3 "$S" start --run-dir <run-dir>      # add --reviewers <file> for a user-specified set
    ```
    `init` prints the run directory and creates a Herdr session of its own from outside Herdr; that is the intended setup (`references/herdr-orchestration.md` explains why Herdr's "stay inside Herdr" rule covers only the user's interactive session). The default set is `assets/default-reviewers.json`; read `references/reviewers.md` when the user names other reviewers or one fails to start.
-3. **Write the brief.** Read `references/brief.md`, then fill `assets/brief-template.md` into `<run-dir>/round-1/brief.md`, taking the stamp from `python3 "$S" version --run-dir <run-dir>`.
+3. **Write the brief.** Read `references/brief.md`, then fill `assets/brief-template.md` into `<run-dir>/round-1/brief.md`, using `request_tag_id` from `init` for the `<user_requests>` tag ID and the stamp from `python3 "$S" version --run-dir <run-dir>`.
 4. **Run the round.**
    ```bash
    python3 "$S" round --run-dir <run-dir> --brief <run-dir>/round-1/brief.md

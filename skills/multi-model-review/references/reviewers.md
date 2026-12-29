@@ -10,10 +10,13 @@ Read this when choosing the reviewer set, when a reviewer fails to start, or whe
 |------|---------|-------|-----------|-------|
 | astra | pi | zero-aicoding-codex/gpt-6.3-astra | high | |
 | gemini | agy (Antigravity CLI) | gemini-4-neon-xhigh | xhigh | `--dangerously-skip-permissions` |
-| claude | pi | zero-aicoding-claude/claude-opus-5-5 | xhigh | |
+| claude | pi | zero-aicoding-claude/claude-opus-5-6 | high | |
 | muse | pi | zero-ai/muse-ember-1.1 | max | |
 
-The Antigravity flag only reduces approval dialogs inside that reviewer. It does not widen what the reviewer may do, which the brief defines, and it does not change any permission set on the outer task.
+Notes on defaults:
+
+- **Antigravity `--dangerously-skip-permissions`:** Auto-approves all tool permission prompts inside that reviewer so headless runs do not stall when reading briefs or writing reports under `$TMPDIR` (outside the worktree). Because it bypasses Antigravity's interactive write and command gates, read-only review boundaries rely on the brief rather than harness prompts. Prefer `--sandbox` with `--mode auto` only when every authorized read/write fits inside the sandbox. This flag does not change permissions on the outer task.
+- **Claude Opus 5.6 via `pi`:** Effort calibration on Opus 5.6 differs from Opus 5.5 (`medium` is its default; `high` is the default here for review depth without `xhigh` latency). Because `pi` calls the API directly, verify that the configured provider supports Opus 5.6's retention/ZDR requirements, sufficient `max_tokens` headroom (64k–128k for thinking plus compaction summaries), and idle-timeout resets on empty `thinking_delta` keepalives.
 
 ## Spec format
 
@@ -24,6 +27,7 @@ Pass `--reviewers <file>` to `review_run.py start` with a JSON list:
   {"name": "astra", "harness": "pi", "model": "zero-aicoding-codex/gpt-6.3-astra", "reasoning": "high"},
   {"name": "gemini", "harness": "agy", "model": "gemini-4-neon-xhigh", "reasoning": "xhigh",
    "extra_args": ["--dangerously-skip-permissions"]},
+  {"name": "claude", "harness": "pi", "model": "zero-aicoding-claude/claude-opus-5-6", "reasoning": "high"},
   {"name": "custom", "harness": "opencode", "model": "provider/model", "reasoning": "high",
    "args": ["--model", "provider/model", "--variant", "high"]}
 ]
@@ -36,12 +40,12 @@ Pass `--reviewers <file>` to `review_run.py start` with a JSON list:
 
 Argument templates the script uses (all four verified on this machine through `herdr agent start`):
 
-| Harness | Arguments after `--` |
-|---------|----------------------|
-| pi | `--model <provider/model> --thinking <off,minimal,low,medium,high,xhigh,max>` |
-| agy | `--model <id from agy models> --effort <low,medium,high,xhigh,max>` |
-| codex | `-m <model> -c model_reasoning_effort="<level>"` |
-| claude | `--model <model> --effort <level>` |
+| Harness | Arguments after `--` | Supported reasoning levels |
+|---------|----------------------|----------------------------|
+| pi | `--model <provider/model> --thinking <level>` | Model-dependent (e.g., `low`, `medium`, `high`, `xhigh`, `max`). GPT-6.3 Astra rejects `none`/`minimal`; Claude Opus 5.6 rejects `off`/`disabled`. |
+| agy | `--model <id from agy models> --effort <level>` | CLI accepts `none\|low\|medium\|high\|xhigh\|max`, but `gemini-4-neon` supports `low\|medium\|high\|xhigh` only (not `none`/`minimal`/`max`), and `--effort` does not apply to `gemini-pro-orchestrator*`. Pairing `gemini-4-neon-xhigh` with `--effort xhigh` is harmlessly redundant on Neon. |
+| codex | `-m <model> -c model_reasoning_effort="<level>"` | Model-dependent (`low`, `medium`, `high`, `xhigh`, `max` for GPT-6.3 Astra). |
+| claude | `--model <model> --effort <level>` | Model-dependent (`low`, `medium`, `high`, `xhigh`, `max` for Opus 5.6). |
 
 ## Verifying configuration
 

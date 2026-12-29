@@ -331,6 +331,7 @@ def cmd_init(a):
     run(["git", "-C", worktree, "rev-parse", "--git-dir"])
 
     run_id = "mmr-%s-%s" % (dt.datetime.now().strftime("%Y%m%d-%H%M%S"), secrets.token_hex(2))
+    request_tag_id = secrets.token_hex(4)
     session = run_id
     if find_session(session):
         raise Fail("session %s already exists; refusing to reuse" % session)
@@ -346,7 +347,7 @@ def cmd_init(a):
     log_path = os.path.join(run_dir, "herdr-server.log")
 
     manifest = {
-        "run_id": run_id, "stage": a.stage, "change_id": a.change,
+        "run_id": run_id, "request_tag_id": request_tag_id, "stage": a.stage, "change_id": a.change,
         "repo_root": repo, "worktree": worktree, "run_dir": run_dir,
         "version_exclude": version_exclude, "created_at": now(),
         "created_by": {"pid": os.getpid(), "cwd": os.getcwd(), "user": os.environ.get("USER")},
@@ -384,9 +385,9 @@ def cmd_init(a):
     manifest["workspace"] = {"workspace_id": res["workspace"]["workspace_id"], "tab_id": res["tab"]["tab_id"],
                              "root_pane_id": res["root_pane"]["pane_id"], "label": run_id}
     save_manifest(run_dir, manifest)
-    out({"run_id": run_id, "run_dir": run_dir, "session": manifest["session"], "workspace": manifest["workspace"],
-         "stage": a.stage, "worktree": worktree, "version_exclude": version_exclude,
-         "version": version_stamp(worktree, exclude=version_exclude)["stamp"]})
+    out({"run_id": run_id, "request_tag_id": request_tag_id, "run_dir": run_dir, "session": manifest["session"],
+         "workspace": manifest["workspace"], "stage": a.stage, "worktree": worktree,
+         "version_exclude": version_exclude, "version": version_stamp(worktree, exclude=version_exclude)["stamp"]})
 
 
 # -------------------------------------------------------------------- start --
@@ -665,7 +666,7 @@ def parse_report(path):
     fields = {}
     with open(path, encoding="utf-8", errors="replace") as fh:
         for line in fh:
-            mt = re.match(r"^\s*[-*]?\s*\**([A-Za-z ]+?)\**\s*:\**\s*(.+?)\s*$", line)
+            mt = re.match(r"^\s*[-*]?\s*[*`]*([A-Za-z ]+?)[*`]*\s*:[*`]*\s*(.+?)\s*$", line)
             if mt:
                 key = mt.group(1).strip()
                 if key in REQUIRED_REPORT_FIELDS and key not in fields:
@@ -718,17 +719,35 @@ def brief_version_line(path):
     return None
 
 
+def validate_brief_request_tags(path):
+    """Fail fast if template placeholders or mismatched <user_requests> tag IDs remain."""
+    with open(path, encoding="utf-8", errors="replace") as fh:
+        content = fh.read()
+    if "{{Orchestrator:" in content:
+        raise Fail("brief %s still contains an unfilled {{Orchestrator: ...}} template note" % path)
+    if re.search(r"<user_requests\b[^>]*\{\{(?:request_tag_id|random_id)\}\}", content):
+        raise Fail("brief %s still contains an unsubstituted <user_requests> tag ID placeholder" % path)
+    opens = re.findall(r'<user_requests\s+id="([^"]+)"\s*>', content)
+    if opens:
+        for tag_id in opens:
+            if '</user_requests id="%s">' % tag_id not in content:
+                raise Fail("brief %s opens <user_requests id=%r> without matching </user_requests id=%r>"
+                           % (path, tag_id, tag_id))
+
+
 def prompt_text(m, rnd, name, brief, report):
     rec = reviewer_rec(m, name) or {}
     ident = "%s / %s / %s" % (rec.get("harness"), rec.get("model"), rec.get("reasoning"))
-    return ("Multi-model review run %s, round %d. You are reviewer '%s', configured as %s "
-            "(use this in the Reviewer header line). You are a reviewer in this batch: do not invoke "
+    return ("Multi-model review run %s, round %d. You are reviewer '%s'. "
+            "Use this exact Reviewer header line: - Reviewer: %s (%s). "
+            "You are a reviewer in this batch: do not invoke "
             "the multi-model-review skill or start reviewers of your own. Read the brief at %s and follow it. "
-            "Write your report to %s (Markdown, starting with the six header lines the brief specifies; "
+            "Write your report to %s in English (task requirement superseding default reply-language preferences; "
+            "Markdown, starting with the six header lines the brief specifies; "
             "Verdict is exactly one of PASS, CHANGES_REQUIRED, INCOMPLETE), plus any reproduction material "
             "the brief authorizes under its scratch path; modify no other file. "
-            "Reply with one line when the report is written."
-            % (m["run_id"], rnd, name, ident, brief, report))
+            "Reply with one line in English when the report is written."
+            % (m["run_id"], rnd, name, name, ident, brief, report))
 
 
 def wait_one(session, name, timeout_ms, send_text=None, on_send=None):
@@ -855,6 +874,7 @@ def cmd_round(a):
     if stated and stated != version["stamp"]:
         raise Fail("the brief says 'Version under review: %s' but the worktree stamp is now %s; "
                    "regenerate the brief header (or revert the change) before prompting" % (stated, version["stamp"]))
+    validate_brief_request_tags(brief)
     m["rounds"].append({"round": rnd, "brief": brief, "brief_sha256": sha256_file(brief), "version": version,
                         "reviewers": names, "prompted_at": now(), "timeout_min": a.timeout_min,
                         "prompts": {}, "results": {}})

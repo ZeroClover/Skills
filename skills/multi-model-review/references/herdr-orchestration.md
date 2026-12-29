@@ -43,7 +43,7 @@ herdr --session "$RUN" tab create --workspace w1 --cwd "$WORKTREE" --label astra
 herdr --session "$RUN" agent start astra --kind pi --pane w1:p2 --timeout 90000 -- --model <provider/model> --thinking high   # --timeout caps at 300000
 ```
 
-Facts verified on herdr 0.9.5:
+Verified Herdr CLI behavior:
 
 - `herdr --session <name>` without `server` opens the TUI and occupies the terminal; a batch always uses the `server` subcommand in the background.
 - `--env` values reach the shell of every pane created with them, so reviewers see `MMR_ROLE=reviewer` and `MMR_RUN_ID`.

@@ -1,4 +1,7 @@
 interface:
   display_name: "Multi-Model Review"
-  short_description: "Multi-model review of OpenSpec proposals and implementations."
+  short_description: "Multi-model review of OpenSpec proposals, implementations, or other finished work."
   default_prompt: "Use $multi-model-review to run the multi-model review batch for the work just completed."
+
+policy:
+  allow_implicit_invocation: true

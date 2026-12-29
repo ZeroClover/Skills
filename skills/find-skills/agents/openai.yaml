@@ -1,0 +1,4 @@
+interface:
+  display_name: "Find Skills"
+  short_description: "Search, evaluate, and install agent skills from the skills.sh ecosystem."
+  default_prompt: "Use $find-skills to search, compare, or install skills from skills.sh using npx skills."

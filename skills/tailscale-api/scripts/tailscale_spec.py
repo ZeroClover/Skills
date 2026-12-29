@@ -3,31 +3,60 @@
 # requires-python = ">=3.11"
 # dependencies = ["pyyaml>=6"]
 # ///
-"""Look up Tailscale API operations in the live OpenAPI spec.
+"""Look up Tailscale API operations in the Tailscale OpenAPI spec (cached 1h).
 
   list [TEXT]          one line per operation: METHOD PATH | tag | summary, filtered by TEXT
   show METHOD PATH     one operation as JSON: parameters, request body, responses, with $ref resolved
 
 PATH may be a template (/device/{deviceId}/routes) or a concrete path (/device/n123/routes).
+Pass --refresh before the subcommand to bypass the local cache.
 """
 
 from __future__ import annotations
 
 import argparse
 import json
+import os
 import sys
+import tempfile
+import time
 import urllib.request
+from pathlib import Path
 
 import yaml
 
 SPEC_URL = "https://api.tailscale.com/api/v2?outputOpenapiSchema=true"
+CACHE_TTL_SECONDS = 3600
 METHODS = ("get", "post", "put", "patch", "delete")
 
 
-def load_spec() -> dict:
+def cache_path() -> Path:
+    return Path(tempfile.gettempdir()) / "tailscale-api" / "openapi.yaml"
+
+
+def load_spec(refresh: bool = False) -> dict:
+    cached = cache_path()
+    if not refresh:
+        try:
+            stat = cached.stat()
+            if time.time() - stat.st_mtime < CACHE_TTL_SECONDS:
+                data = yaml.safe_load(cached.read_bytes())
+                if isinstance(data, dict) and "paths" in data:
+                    return data
+        except (OSError, yaml.YAMLError):
+            pass
     request = urllib.request.Request(SPEC_URL, headers={"User-Agent": "tailscale-api-skill"})
     with urllib.request.urlopen(request, timeout=60) as response:
-        return yaml.safe_load(response.read())
+        raw = response.read()
+    spec = yaml.safe_load(raw)
+    try:
+        cached.parent.mkdir(parents=True, exist_ok=True)
+        tmp = cached.with_name(f"{cached.name}.{os.getpid()}.tmp")
+        tmp.write_bytes(raw)
+        os.replace(tmp, cached)
+    except OSError:
+        pass
+    return spec
 
 
 def resolve(node, spec: dict, seen: tuple[str, ...] = ()):
@@ -105,6 +134,7 @@ def command_show(spec: dict, method: str, path: str) -> None:
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument("--refresh", action="store_true", help="ignore the local cache and fetch the live spec")
     commands = parser.add_subparsers(dest="command", required=True)
     list_parser = commands.add_parser("list", help="list operations, optionally filtered by text")
     list_parser.add_argument("text", nargs="?")
@@ -114,7 +144,7 @@ def main() -> int:
     args = parser.parse_args()
 
     try:
-        spec = load_spec()
+        spec = load_spec(refresh=args.refresh)
     except Exception as error:  # network or parse failure
         print(f"tailscale-spec: cannot load {SPEC_URL}: {error}", file=sys.stderr)
         return 2

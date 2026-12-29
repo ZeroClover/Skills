@@ -15,13 +15,13 @@ Never print, log, or write the client secret or an access token; `token` reports
 
 ## Making requests
 
-`T` is `scripts/tailscale_api.py` and `SPEC` is `scripts/tailscale_spec.py`, both in this skill's directory; use their absolute paths.
+`T` is `scripts/tailscale_api.py` and `SPEC` is `scripts/tailscale_spec.py`, both in this skill's directory; set both to their absolute paths or invoke the absolute paths directly.
 
 ```bash
 python3 "$T" request GET /tailnet/-/devices
 python3 "$T" request GET /tailnet/-/devices -q fields=all -q tags=tag:server
 python3 "$T" request POST /device/NODE_ID/routes -d '{"routes":["10.0.0.0/24"]}'
-python3 "$T" request POST /tailnet/-/acl --data-file policy.hujson \
+python3 "$T" request POST /tailnet/-/acl --data-file "$WORK/policy.hujson" \
   -H 'Content-Type: application/hujson' -H 'If-Match: "ETAG"'
 python3 "$T" token            # granted scope, expiry, cached or minted
 ```
@@ -54,13 +54,13 @@ Before the following requests, show the user the exact method, path, and body an
 
 ## Finding the endpoint and its body
 
-1. Find the operation and its required scope in `references/endpoints.md`.
-2. Before any request with a body, get the parameters and schema from the live spec:
+1. Check `references/recipes.md` for common tasks and `references/endpoints.md` for the operation and its required scope.
+2. For operations not covered by `references/recipes.md`, when parameters are ambiguous, or after an HTTP 400 schema error, query the OpenAPI spec (cached locally for 1 hour; pass `--refresh` to force a reload):
    ```bash
    uv run "$SPEC" show POST /tailnet/-/keys
    uv run "$SPEC" list routes
    ```
-   The spec is authoritative where it differs from the index.
+   The spec is authoritative where it differs from the index or recipes.
 
 ## Verify changes
 
@@ -77,4 +77,4 @@ For one-time secrets, arrange direct delivery to the approved destination before
 | `references/policy-file.md` | reading, validating, testing, or changing the policy file (ACLs, grants, tags, tests) |
 | `references/recipes.md` | common device, route, tag, auth key, and DNS tasks |
 | `scripts/tailscale_api.py` | every API call (`request`, `token`) |
-| `scripts/tailscale_spec.py` | parameters, request bodies, and responses from the live OpenAPI spec (`list`, `show`; runs with `uv run`) |
+| `scripts/tailscale_spec.py` | parameters, request bodies, and responses from the cached/live OpenAPI spec (`list`, `show`, `--refresh`; runs with `uv run`) |
