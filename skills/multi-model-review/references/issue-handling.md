@@ -26,7 +26,7 @@ After fixes, start a new round with a new brief and a fresh version stamp, cover
 
 Final verdicts must refer to the final version. Unchanged parts can cite earlier results, but no report may be edited to claim a version it did not inspect, and the last change must not sit outside any reviewed round.
 
-Send at most one pending request per reviewer at a time. After a timeout, inspect state and pane output before deciding whether to wait or reprompt.
+Send at most one pending request per reviewer at a time. After a timeout, follow `hc-orchestration.md`: inspect ownership, status, terminal output and attempt evidence before retrying. Never carry an unresolved request into another round.
 
 ## Completion
 
@@ -41,13 +41,13 @@ The stage is complete only when all of these hold:
 
 On the final round, `collect` shows whether each report is valid for that round and still matches the current worktree and brief (`matches_current_version`); if `worktree_changed_since_round` or `brief_changed_since_round` is `true`, the final version has not been reviewed yet.
 
-Unanimity is not required: reviewers do not have to withdraw preferences or state agreement. Herdr states (`idle`, `done`), a successful CLI exit, or a reviewer saying "done" do not replace these conditions.
+Unanimity is not required: reviewers do not have to withdraw preferences or state agreement. Core states (`idle`, `done`), a successful CLI exit, or a reviewer saying "done" do not replace these conditions.
 
 On the final round, `collect` lists under `other_reviewers` every started reviewer not asked in that round, showing whether its latest valid report matches the final round's worktree stamp and brief with no changes since (`reviewed_this_version`; the two comparisons are also reported separately as `same_worktree_version` and `same_brief`). Because a brief differs between rounds whenever requirements, scope, or authorized operations changed, `reviewed_this_version: false` means that reviewer has not seen the final materials; either ask it in a final round or record explicitly why its earlier report still applies.
 
 ## Cleanup
 
-Before ending or abandoning a batch, check that the run directory holds the briefs, all reports, the issue record, and the manifest. The default location is reclaimed by the OS, so put anything the user must keep into the final report or a `--run-dir` they chose. Then run `review_run.py cleanup --run-dir <run-dir>`: it closes the reviewer panes and removes only this run's session, leaving business worktrees, branches, unsaved work, and other tasks' resources as they are. Afterward remove any temporary worktrees or test resources you created for individual reviewers (`cwd` in their spec). Name every resource that remains.
+Before ending or abandoning a batch, check that the run directory holds the briefs, all reports, the issue record, and the manifest. The default location is reclaimed by the OS, so put anything the user must keep into the final report or a `--run-dir` they chose. Then run `review_run.py cleanup --run-dir <run-dir>`: it retires only verified terminals of this run, keeping the shared Core and evidence, leaving business worktrees, branches, unsaved work, and other tasks' resources as they are. Afterward remove any temporary worktrees or test resources you created for individual reviewers (`cwd` in their spec). Name every resource that remains.
 
 ## Final report to the user
 
@@ -58,5 +58,5 @@ Write it in the user's language. Cover, in this order, each item as a fact with 
 - Fixed issues with the verification performed.
 - Main rejected opinions with the evidence behind the rejection.
 - Open items, accepted risks (such as reliance on unstable external interfaces or opaque internal behavior), and decisions needed.
-- Resource cleanup result (session stopped and deleted, or what remains and why).
+- Resource cleanup result (verified terminals retired, or what remains and why).
 - The stage's final decision, as its stage file words it (`references/stage-proposal.md` or `references/stage-implementation.md`), or against the user's criteria for stage `other`.

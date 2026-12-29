@@ -1,6 +1,6 @@
 ---
 name: multi-model-review
-description: Orchestrate an independent multi-model review batch through Herdr. Never for an agent started as a reviewer (MMR_ROLE is set). Use after you complete an OpenSpec change proposal, after an OpenSpec change is implemented (every task done, or the user declared the stage complete) and your verification is recorded, or when the user explicitly asks for a multi-model review of specific work. Not for partial implementation sessions or ordinary tasks that merely touch code or specs.
+description: Orchestrate an independent multi-model review batch through Herdr Core (hc). Never for an agent started as a reviewer (MMR_ROLE is set). Use after you complete an OpenSpec change proposal, after an OpenSpec change is implemented (every task done, or the user declared the stage complete) and your verification is recorded, or when the user explicitly asks for a multi-model review of specific work. Not for partial implementation sessions or ordinary tasks that merely touch code or specs.
 ---
 
 # Multi-model review
@@ -33,14 +33,14 @@ Each stage file gives its entry condition, the question the review answers, the 
    python3 "$S" init --repo "$repo_root" --stage "$stage" --change "$change_id" --worktree "$worktree"
    python3 "$S" start --run-dir <run-dir>      # add --reviewers <file> for a user-specified set
    ```
-   `init` prints the run directory and creates a Herdr session of its own from outside Herdr; that is the intended setup (`references/herdr-orchestration.md` explains why Herdr's "stay inside Herdr" rule covers only the user's interactive session). The default set is `assets/default-reviewers.json`; read `references/reviewers.md` when the user names other reviewers or one fails to start.
+   `init` prints the run directory and binds it to the shared local Herdr Core (`hc` required). Keep one writer per run and never stop the shared service. Each interactive reviewer must report OSC 7501 status. The default set is `assets/default-reviewers.json`; read `references/reviewers.md` when the user names other reviewers or one fails to start.
 3. **Write the brief.** Read `references/brief.md`, then fill `assets/brief-template.md` into `<run-dir>/round-1/brief.md`, using `request_tag_id` from `init` for the `<user_requests>` tag ID and the stamp from `python3 "$S" version --run-dir <run-dir>`.
 4. **Run the round.**
    ```bash
    python3 "$S" round --run-dir <run-dir> --brief <run-dir>/round-1/brief.md
    python3 "$S" collect --run-dir <run-dir>
    ```
-   When a reviewer's result is anything other than `report_ready`, or a Herdr command fails, read `references/herdr-orchestration.md`.
+   For pending requests, missing or invalid reports, or a failed command, read `references/hc-orchestration.md`.
 5. **Triage, fix, re-review, finish.** Read `references/issue-handling.md` and follow it through completion, `cleanup`, and the final report.
 
 ## Rules for the whole batch
@@ -59,7 +59,8 @@ Each stage file gives its entry condition, the question the review answers, the 
 | `references/brief.md` | writing any round's brief |
 | `references/issue-handling.md` | first-round reports are in |
 | `references/reviewers.md` | the user names other reviewers, or a reviewer fails to start |
-| `references/herdr-orchestration.md` | a result other than `report_ready`, a Herdr error, resuming a run, or acting by hand |
+| `references/hc-orchestration.md` | deployment, errors, pending requests, resuming or manual inspection |
 | `assets/brief-template.md`, `assets/report-template.md` | filling the brief (the report template is for reviewers) |
 | `assets/default-reviewers.json` | the default reviewer set |
+| `scripts/review_hc.py` | required local Core helper; deploy beside the runner |
 | `scripts/review_run.py` | run lifecycle: `init`, `list`, `version`, `start`, `round`, `wait`, `collect`, `status`, `cleanup` |
