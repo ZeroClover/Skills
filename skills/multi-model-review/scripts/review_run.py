@@ -300,9 +300,35 @@ def build_args(spec):
     raise Fail("no argument template for harness %r; give the reviewer explicit args" % harness)
 
 
+# Pi expands ~ in the Core's environment. Load entry files, not package
+# directories: explicit packages can bring their own skills even with --no-skills.
+PI_REVIEW_ARGS = (
+    "--no-extensions", "--no-skills",
+    "-e", "~/.pi/agent/extensions/dotenv.ts",
+    "-e", "~/.pi/agent/npm/node_modules/@indexyz/pi-provider-sub2api/index.ts",
+    "-e", "~/.pi/agent/npm/node_modules/pi-provider-litellm/src/index.ts",
+    "-e", "~/.pi/agent/npm/node_modules/pi-unified-exec/src/index.ts",
+    "-e", "~/.pi/agent/npm/node_modules/pi-mono-multi-edit/index.ts",
+    "-e", "~/.pi/agent/npm/node_modules/@zeroclover/pi-web-access/src/index.ts",
+    "-e", "~/.pi/agent/npm/node_modules/@zeroclover/pi-retry/src/index.ts",
+    "-e", "builtin:codemode",
+    "-e", "builtin:tool-search",
+    "-e", "builtin:mcp",
+)
+
+
 def launch_argv(m, spec):
     args = build_args(spec)
-    if os.path.basename(spec["harness"]) == "codex":
+    harness = os.path.basename(spec["harness"])
+    if harness == "pi":
+        for arg in args:
+            if arg == "--":
+                break
+            option = arg.partition("=")[0]
+            if option in ("-e", "--extension", "--skill"):
+                raise Fail(f"Pi reviewer cannot add extensions or skills via {option}")
+        args = [*PI_REVIEW_ARGS, *args]
+    elif harness == "codex":
         i = args.index("--") if "--" in args else len(args)
         args = ["--no-daemon"] + [arg for arg in args[:i] if arg != "--no-daemon"] + args[i:]
     return ["/usr/bin/env", "MMR_ROLE=reviewer", "MMR_RUN_ID=" + m["run_id"], spec["harness"], *args]
@@ -315,7 +341,8 @@ def preflight_model(spec, cwd):
     try:
         if os.path.basename(exe) == "pi" and "/" in model:
             provider, mid = model.split("/", 1)
-            rows = hc.call(*cmd, "--offline", "--list-models", mid, raw=True, deadline=time.monotonic()+60)
+            rows = hc.call(*cmd, *PI_REVIEW_ARGS, "--offline", "--list-models", mid,
+                           raw=True, deadline=time.monotonic()+60)
             listed = any(row.split()[:2] == [provider, mid] for row in rows.splitlines())
         elif os.path.basename(exe) == "agy":
             rows = hc.call(*cmd, "models", raw=True, deadline=time.monotonic()+60)

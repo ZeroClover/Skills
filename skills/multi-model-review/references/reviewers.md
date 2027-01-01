@@ -47,6 +47,8 @@ Argument templates (followed by `extra_args`). Explicit `args` replace the templ
 | codex | `--no-daemon -m <model> -c model_reasoning_effort="<level>"` | Model-dependent (`low`, `medium`, `high`, `xhigh`, `max` for GPT-6.3 Astra). |
 | claude | `--model <model> --effort <level>` | Model-dependent (`low`, `medium`, `high`, `xhigh`, `max` for Opus 5.6). |
 
+Pi stays interactive for OSC 7501 and follow-up rounds. Both the catalog check and launch use `PI_REVIEW_ARGS` in `scripts/review_run.py`: no skills, and only the listed extension entry points under the Core user's `~/.pi/agent/` and Pi built-ins. Check those paths after package upgrades. This policy also applies to explicit `args`. Adding `-e`, `--extension` or `--skill` in the effective options fails that reviewer before launch; the others continue. Project instructions still load. Start a new run to apply the policy to already running reviewers.
+
 Fresh directories can require manual trust for Codex and Claude Code. Their real turns were verified after manual assistance, not unattended trust. Even an idle harness can still be starting: hc can return `unavailable` before the first turn. Treat delivery as unknown. Verify the screen is empty and the turn has not started before a targeted retry (see `hc-orchestration.md`).
 
 ## Verifying configuration
