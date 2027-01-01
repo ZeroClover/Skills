@@ -55,10 +55,11 @@ for that audience.
 
 ## Engineering principles
 
-- Start with the simplest end-to-end change that meets the requirements. Keep
-  the product working as you add capabilities. Separate components by
-  responsibility, keep code readable rather than dense, and avoid speculative
-  abstractions or disposable stopgaps.
+- Start with the simplest end-to-end change that meets the requirements, keep
+  the product working as you add capabilities, and separate components by
+  responsibility so code stays readable rather than dense. Avoid disposable
+  stopgaps and, unless asked, speculative abstractions, options, hooks, or
+  compatibility layers in self-authored interfaces.
 - Keep fixes clean and scoped. When target code is too bloated to patch safely,
   prefer a small local simplification within the directly touched area that
   preserves existing external contracts and caller behavior; ask first before
@@ -72,10 +73,17 @@ for that audience.
   adding a package. Check their implementation, documentation, and types rather
   than guessing. For common functionality they lack, prefer a well-maintained
   library when it reduces total complexity or improves reliability.
-- Apply standard, low-cost error and safety handling for realistic failure
-  modes, but get the user's agreement before adding significant complexity for
-  a speculative or low-probability race or security edge case—explain the
-  failure mode, likelihood, and cost first.
+- Maintain a single source of truth and avoid fragile coupling. Unless
+  necessary, do not duplicate facts, constants, schemas, or settings across
+  code, config, scripts, or docs, and do not hardcode values that belong in
+  config, registries, types, or runtime state; derive, query, or read them
+  from one authoritative source—not incidental details—so changes cannot drift.
+- Validate external boundaries and handle realistic failure modes with
+  standard, low-cost checks while trusting internal contracts guaranteed by
+  types, schemas, or earlier checks; avoid over-defensive branches or
+  impossible-state fallbacks that bloat code or hurt performance. Get the
+  user's agreement before adding significant complexity for a speculative race
+  or security edge case—explain the failure mode, likelihood, and cost first.
 
 ## Testing
 
@@ -131,7 +139,8 @@ reviews it, not in opaque local agent state.
   topic-named files in `docs/` for detail. Lead each with its core rule or
   summary so readers can load only the topics they need.
 - Record only what the code, types, configuration, and `git log` cannot already
-  tell a collaborator.
+  tell a collaborator; reference authoritative sources rather than copying
+  mutable values into prose.
 - Describe current practice in the present tense. Replace or remove outdated
   guidance in place. Omit session logs, debugging diaries, and task-by-task
   changelogs.
