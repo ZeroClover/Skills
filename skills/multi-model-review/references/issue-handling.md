@@ -6,23 +6,21 @@ Read this once the first-round reports are in; it carries the batch through to t
 
 Combine duplicate findings across reports under one stable issue ID (for example `I-3`), preserving each reviewer's original ID in the record. Separate the three classes (blocking, non-blocking, and to-confirm) and store the issue list in the run directory (`issues.md` or similar) so later rounds and sessions can follow it.
 
-## Decide each issue on evidence
+## Decide whether a change is necessary
 
-Verify every issue yourself: read the requirement text, code path, or spec, or run a targeted check. Then record one of:
+Check each claim independently, including a proposed test or fix. Neither reviewer consensus nor a reproduction with invented inputs establishes necessity. Reclassify findings on the evidence, regardless of the original label. Record the decision and its basis under the issue ID.
 
-- Confirmed: fix it.
-- Partly confirmed: state which part holds, fix that part, and record why the rest does not apply.
-- Not confirmed or not applicable: record the specific evidence.
+1. **Does it apply?** Trace the actual producer, caller, trust boundary, and relevant deployment constraints, or cite the governing requirement. Check assumptions against source, observed behavior, or the applicable contract. Reject unsupported premises and unrelated pre-existing issues. If only part holds, assess that part alone.
+2. **What fails if we leave it alone?** Name the acceptance criterion and concrete impact. Fix confirmed blockers. Record real but non-blocking costs or risks without changing the work unless the user requests it. If a specific missing fact could change acceptance, investigate it before editing; do not add a precautionary fallback while uncertain.
+3. **What is the smallest sufficient fix?** Weigh the likely harm against the complexity of the remedy, including its tests. If a rare edge case would require significant complexity, get the user’s agreement first. Prefer deletion, direct use of an existing guarantee, or a check at the actual boundary. Reject remedies that mirror private details, duplicate a source of truth, or widen supported behavior unnecessarily. Verify the caller-visible outcome. Add a regression test only for a real coverage gap or a project requirement; do not freeze incidental formats, timing, or call order.
 
-An issue is never decided by how many reviewers raised it, how strongly it was worded, or your own first impression. Decide it from original requirements, code paths, observed interface behavior, or a targeted experiment — for external services, interfaces, and libraries, weigh evidence in decreasing order of strength (source code > live calls/probes > official docs > community docs/examples). For a disagreement you cannot settle, ask a reviewer who did not raise it to check the specific question.
+For example, injecting `NaN` into a private cache does not justify a guard if its only writer guarantees finite values and no other input is supported. A mock of competing replicas does not establish concurrency in a single-instance deployment. Check whether overlapping operations are actually possible there. If the only demonstrated issue is a redundant check on a field guaranteed to be non-empty, assess that simplification on its own, not as a reason to add a replica simulator.
 
-When two exchanges on the same dispute add no new evidence, stop debating. Fix what is confirmed and has a clear path. For an important doubt that remains, report its impact, the missing information, and the decision the user has to make; do not mark it resolved or false.
-
-Issues that existed before this change belong in scope only when the change triggers, amplifies, or makes them relevant to acceptance.
+For disputed external behavior, prefer source code, then live probes, official docs, and community examples. Ask another reviewer about a specific unresolved acceptance question only if they can bring new evidence. Stop after two exchanges without new evidence. Report remaining material uncertainty, its impact, and what would settle it.
 
 ## Re-review
 
-After fixes, start a new round with a new brief and a fresh version stamp, covering the fixes and their blast radius (`references/brief.md` → Later rounds). The brief lists the issue IDs addressed, the files changed, and anything else that moved. Reviewers can continue in their existing conversations for the issues they raised. When fixes touched requirements, public contracts, or a large area, ask for the affected scope to be re-checked in full rather than just the diff.
+Do not start another round just to obtain agreement on a rejected or non-blocking suggestion. Reopen a settled issue only on new evidence or a relevant change. After fixes, start a new round with a new brief and a fresh version stamp, covering the fixes and their blast radius (`references/brief.md` → Later rounds). The brief lists the issue IDs addressed, the files changed, and anything else that moved. Reviewers can continue in their existing conversations for the issues they raised. When fixes touched requirements, public contracts, or a large area, ask for the affected scope to be re-checked in full rather than just the diff.
 
 Final verdicts must refer to the final version. Unchanged parts can cite earlier results, but no report may be edited to claim a version it did not inspect, and the last change must not sit outside any reviewed round.
 
@@ -56,7 +54,7 @@ Write it in the user's language. Cover, in this order, each item as a fact with 
 - Stage, change ID, final version stamp, and run ID.
 - Each reviewer: configured harness, model, reasoning level (from argv), and whether it completed.
 - Fixed issues with the verification performed.
-- Main rejected opinions with the evidence behind the rejection.
+- Non-blocking findings left unchanged and main rejected opinions, with reasons.
 - Open items, accepted risks (such as reliance on unstable external interfaces or opaque internal behavior), and decisions needed.
 - Resource cleanup result (verified terminals retired, or what remains and why).
 - The stage's final decision, as its stage file words it (`references/stage-proposal.md` or `references/stage-implementation.md`), or against the user's criteria for stage `other`.

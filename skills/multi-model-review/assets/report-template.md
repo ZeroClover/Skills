@@ -22,17 +22,17 @@ Keep the six header lines above exactly in this form. The orchestrator parses th
 Issues that prevent acceptance of the current stage. Give each a stable ID (`{{reviewer_name}}-B1`, `-B2`, ...) and state:
 
 - Review dimension and the requirement or constraint it violates, quoted or referenced to its source.
-- Location and the condition under which it occurs.
-- Expected versus actual behavior, and the impact.
+- Location and evidence that the trigger is reachable under supported conditions, or the applicable contract that rules out the current behavior.
+- Expected versus actual behavior or concrete maintenance cost, and why this prevents acceptance.
 - Evidence in its most direct form: a quoted requirement or spec line, a `file:line`, a command with its actual output, a minimal counterexample, or for external dependencies the evidence source and level (per the brief's evidence ranking) or lack of a stable interface.
 
 ## Non-blocking findings
 
-Improvements, risks (including reliance on unstable external interfaces or opaque internal behavior when acceptable as a documented risk), and inconsistencies that do not block acceptance (`{{reviewer_name}}-N1`, ...), with the same fields.
+Concrete costs or risks that do not prevent acceptance (`{{reviewer_name}}-N1`, ...). Give the same evidence as above, explaining why acceptance still holds. Omit speculative hardening and preferences.
 
 ## Items to confirm
 
-Uncertain or borderline defects and important points you could not settle with available evidence — including unverified external dependency behavior or missing rationale for unrequested additions (`{{reviewer_name}}-Q1`, ...). State what information, evidence, or experiment would settle each.
+For each unresolved acceptance question (`{{reviewer_name}}-Q1`, ...), give the supporting evidence, the missing fact, and how the answer affects acceptance. List other verification gaps only under “Unverified”.
 
 ## Conclusion
 
