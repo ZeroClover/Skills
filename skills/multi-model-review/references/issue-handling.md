@@ -8,19 +8,26 @@ Combine duplicate findings across reports under one stable issue ID (for example
 
 ## Decide whether a change is necessary
 
-Check each claim independently, including a proposed test or fix. Neither reviewer consensus nor a reproduction with invented inputs establishes necessity. Reclassify findings on the evidence, regardless of the original label. Record the decision and its basis under the issue ID.
+Check every claim independently, including any proposed fix or test. Neither reviewer consensus, a strong severity label, nor a reproduction built on contrived inputs or artificial timing establishes necessity. Reclassify or reject findings on the evidence, regardless of the reviewer's original label. Record each decision and its basis under the issue ID.
 
-1. **Does it apply?** Trace the actual producer, caller, trust boundary, and relevant deployment constraints, or cite the governing requirement. Check assumptions against source, observed behavior, or the applicable contract. Reject unsupported premises and unrelated pre-existing issues. If only part holds, assess that part alone.
-2. **What fails if we leave it alone?** Name the acceptance criterion and concrete impact. Fix confirmed blockers. Record real but non-blocking costs or risks without changing the work unless the user requests it. If a specific missing fact could change acceptance, investigate it before editing; do not add a precautionary fallback while uncertain.
-3. **What is the smallest sufficient fix?** Weigh the likely harm against the complexity of the remedy, including its tests. If a rare edge case would require significant complexity, get the user’s agreement first. Prefer deletion, direct use of an existing guarantee, or a check at the actual boundary. Reject remedies that mirror private details, duplicate a source of truth, or widen supported behavior unnecessarily. Verify the caller-visible outcome. Add a regression test only for a real coverage gap or a project requirement; do not freeze incidental formats, timing, or call order.
-
-For example, injecting `NaN` into a private cache does not justify a guard if its only writer guarantees finite values and no other input is supported. A mock of competing replicas does not establish concurrency in a single-instance deployment. Check whether overlapping operations are actually possible there. If the only demonstrated issue is a redundant check on a field guaranteed to be non-empty, assess that simplification on its own, not as a reason to add a replica simulator.
+1. **Is the precondition realistic and in scope?** Trace the actual producer, caller, trust boundary, and stated operating model (deployment cardinality, operator workflow, concurrency), or cite the governing requirement. Verify assumptions against source code, observed behavior, or the actual upstream contract. Reject any finding that fails the brief's `Issue standard`—including contrived or hand-corrupted internal inputs, schema-violating external mocks, artificial timing harnesses or multi-replica races on single-instance workflows, unsupported topologies, unrelated pre-existing issues, or treating an intentional removal of speculative hardening as a regression when no realistic path breaks. If only part of a finding holds in practice, keep and assess that part alone.
+2. **What actually fails if we leave it alone?** Name the broken acceptance criterion and observable operational impact. Fix confirmed, realistic blockers. Record real non-blocking costs or risks without changing the work unless the user requests it—do not bundle optional non-blocking tweaks into fix rounds by default, since incremental polish often triggers avoidable new issues and extra rounds. If a specific missing fact could change acceptance, investigate it before editing; do not add a precautionary fallback while uncertain.
+3. **What is the cleanest, smallest sufficient fix (without patch stacking)?** Weigh practical harm against the complexity of the remedy and its tests, and check the change against the project's engineering constraints (avoid over-engineering, over-defensiveness, brittle coupling, and duplicated sources of truth).
+   - Prefer deletion, direct use of an existing guarantee, or a minimal check at the true external boundary.
+   - Reject remedies that mirror private internals, duplicate a source of truth, add unrequested options/hooks, or widen supported behavior unnecessarily.
+   - **Never stack defensive patches onto earlier defensive patches.** If addressing a finding would pile new conditional guards onto already-patched code—or if a reviewer finds a contrived edge case inside a guard added in an earlier round—step back: reject the contrived edge case, remove the earlier speculative guard, or rewrite the touched block cleanly instead of adding another layer.
+   - If a rare edge case genuinely requires significant complexity, get the user's agreement first (stating failure mode, practical likelihood, and cost).
+   - Verify the caller-visible outcome. Do not obey a reviewer's request to add a mock-heavy test for a contrived input, artificial race, or private detail; add a permanent regression test only for a realistic, caller-visible failure that leaves a real coverage gap or is required by the project.
 
 For disputed external behavior, prefer source code, then live probes, official docs, and community examples. Ask another reviewer about a specific unresolved acceptance question only if they can bring new evidence. Stop after two exchanges without new evidence. Report remaining material uncertainty, its impact, and what would settle it.
 
 ## Re-review
 
-Do not start another round just to obtain agreement on a rejected or non-blocking suggestion. Reopen a settled issue only on new evidence or a relevant change. After fixes, start a new round with a new brief and a fresh version stamp, covering the fixes and their blast radius (`references/brief.md` → Later rounds). The brief lists the issue IDs addressed, the files changed, and anything else that moved. Reviewers can continue in their existing conversations for the issues they raised. When fixes touched requirements, public contracts, or a large area, ask for the affected scope to be re-checked in full rather than just the diff.
+Do not start another round—and never cave in with defensive patches—just to obtain agreement or a `PASS` verdict on a rejected, speculative, or non-blocking item. A reviewer's `CHANGES_REQUIRED` verdict does not force a code change or another round when every blocking claim behind it has been independently verified and rejected; record the evidence-based rejection in the issue record and final report (or ask the user if the trade-off requires a decision). Reopen a settled issue only on concrete new evidence or a relevant change.
+
+After fixing confirmed blockers, start a new round with a new brief and a fresh version stamp, covering the fixes, their blast radius, and the dispositions of rejected or deferred items (`references/brief.md` → Later rounds). Reviewers can continue in their existing conversations for the issues they raised. When fixes touched requirements, public contracts, or a large area, ask for the affected scope to be re-checked in full rather than just the diff.
+
+Watch for diminishing returns across rounds: if a re-review round surfaces no new confirmed, realistic blockers (only non-blocking suggestions, minor polish, or rejected/contrived edge cases), stop iterating and finalize the report rather than editing code and starting another round.
 
 Final verdicts must refer to the final version. Unchanged parts can cite earlier results, but no report may be edited to claim a version it did not inspect, and the last change must not sit outside any reviewed round.
 
@@ -32,14 +39,14 @@ The stage is complete only when all of these hold:
 
 1. Every configured reviewer completed a valid review of the final version. Unavailable, silent, or incomplete reviewers do not count as passing.
 2. The stage's own acceptance work is done (for implementation: the agreed verification ran and passed).
-3. Every evidenced blocking issue is fixed, or the user has explicitly accepted a different disposition.
+3. Every confirmed, realistic blocking issue is fixed, or the user has explicitly accepted a different disposition.
 4. No substantive to-confirm item that affects acceptance remains open.
-5. Non-blocking findings and rejected opinions are recorded with their reasons.
+5. Non-blocking findings and rejected claims (including any rejected blocking claims) are recorded with their evidence and reasons.
 6. Reports and verification evidence match the final version stamp.
 
 On the final round, `collect` shows whether each report is valid for that round and still matches the current worktree and brief (`matches_current_version`); if `worktree_changed_since_round` or `brief_changed_since_round` is `true`, the final version has not been reviewed yet.
 
-Unanimity is not required: reviewers do not have to withdraw preferences or state agreement. Core states (`idle`, `done`), a successful CLI exit, or a reviewer saying "done" do not replace these conditions.
+Unanimity is not required: reviewers do not have to withdraw preferences, state agreement, or change a `CHANGES_REQUIRED` verdict that rests solely on claims you verified and rejected on evidence. Core states (`idle`, `done`), a successful CLI exit, or a reviewer saying "done" do not replace these conditions.
 
 On the final round, `collect` lists under `other_reviewers` every started reviewer not asked in that round, showing whether its latest valid report matches the final round's worktree stamp and brief with no changes since (`reviewed_this_version`; the two comparisons are also reported separately as `same_worktree_version` and `same_brief`). Because a brief differs between rounds whenever requirements, scope, or authorized operations changed, `reviewed_this_version: false` means that reviewer has not seen the final materials; either ask it in a final round or record explicitly why its earlier report still applies.
 
@@ -54,7 +61,7 @@ Write it in the user's language. Cover, in this order, each item as a fact with 
 - Stage, change ID, final version stamp, and run ID.
 - Each reviewer: configured harness, model, reasoning level (from argv), and whether it completed.
 - Fixed issues with the verification performed.
-- Non-blocking findings left unchanged and main rejected opinions, with reasons.
+- Non-blocking findings left unchanged and rejected claims (including any rejected blocking claims), with evidence and reasons.
 - Open items, accepted risks (such as reliance on unstable external interfaces or opaque internal behavior), and decisions needed.
 - Resource cleanup result (verified terminals retired, or what remains and why).
 - The stage's final decision, as its stage file words it (`references/stage-proposal.md` or `references/stage-implementation.md`), or against the user's criteria for stage `other`.

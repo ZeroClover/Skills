@@ -47,7 +47,7 @@ Each stage file gives its entry condition, the question the review answers, the 
 
 - Keep each reviewer's configured harness, model, and reasoning level. A reviewer that fails to start or delivers no valid report is reported as missing, with its recorded error, after the others finish; the user decides on a reduced set. Report a missing tool, path, or host connection the same way.
 - Each reviewer forms its first-round view from the brief and the worktree alone; share other reviewers' conclusions and your own verdict only after its first-round report is in.
-- Report every finding that meets the evidence standard, each under its classification (blocking, non-blocking, or to-confirm). Distinguish reviewer claims, verified facts, and necessary fixes. Record non-blocking findings without implementing them by default. A completed batch and a passing verdict are different outcomes.
+- Report every finding that meets the evidence standard, each under its classification (blocking, non-blocking, or to-confirm). Distinguish reviewer claims, verified facts, and necessary fixes. Fix only confirmed, realistic blockers—keep fixes simple (rewrite rather than stacking patches), record non-blocking findings without implementing them by default, and reject contrived or out-of-contract edge cases instead of patching to chase unanimous `PASS`. A completed batch and a passing verdict are different outcomes.
 - Agent-to-agent material is in English; the final report to the user is in the user's language.
 
 ## Files

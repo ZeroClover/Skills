@@ -24,7 +24,7 @@ Rules:
 
 - Establish each requirement from observed behavior and outputs; treat a checked task, a document statement, or a zero exit code as a claim to verify.
 - Verification covers this task and the dependencies it affects. Problems that belong to other unfinished tasks are reported as such and charged to those tasks.
-- When the implementation revealed that the plan conflicted with facts, the related artifacts should have been corrected with the reasons stated. Lowering a requirement, shrinking scope, or weakening acceptance to fit existing code without that correction is a blocking issue.
+- When the implementation revealed that the plan conflicted with facts, the related artifacts should have been corrected with the reasons stated. Lowering an effective requirement, shrinking scope, or weakening agreed acceptance to fit existing code without that correction is a blocking issue; intentionally removing unrequested speculative guards or dead paths that break no realistic supported path is not.
 
 ## Final decision
 

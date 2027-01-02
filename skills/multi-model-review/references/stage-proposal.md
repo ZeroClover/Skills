@@ -18,7 +18,7 @@ Paste this section into the brief's "Stage criteria" block, and apply it yoursel
 - The artifacts the project's schema requires (with the default spec-driven schema: `proposal.md`, `specs/**/spec.md`, `design.md`, `tasks.md`) exist and agree with each other.
 - Key external services, API capabilities, library behaviors, environment conditions, and technical assumptions the design relies on are backed by strong primary evidence (per the brief's evidence ranking), or are explicitly marked as unverified; reliance on unstable interfaces or opaque internal behavior is called out as a risk.
 - The plan is implementable as written, and each task states how it will be verified against real behavior and key assumptions.
-- Necessary edge cases, compatibility concerns, and monorepo or shared-module dependencies are covered.
+- Realistic failure modes and edge cases, compatibility concerns, and monorepo or shared-module dependencies are covered.
 - The change stays within the capabilities and complexity the requirements call for; any design choice beyond the user's explicit requests explains why it is needed.
 - Judge the plan as a plan: unchecked tasks, absent implementation code, and tests that can only run after implementation are expected.
 

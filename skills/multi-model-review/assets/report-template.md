@@ -22,13 +22,13 @@ Keep the six header lines above exactly in this form. The orchestrator parses th
 Issues that prevent acceptance of the current stage. Give each a stable ID (`{{reviewer_name}}-B1`, `-B2`, ...) and state:
 
 - Review dimension and the requirement or constraint it violates, quoted or referenced to its source.
-- Location and evidence that the trigger is reachable under supported conditions, or the applicable contract that rules out the current behavior.
+- Location and evidence that the trigger is practically reachable under supported operating conditions (real producer, caller, or untrusted boundary), or the applicable contract that rules out the current behavior.
 - Expected versus actual behavior or concrete maintenance cost, and why this prevents acceptance.
-- Evidence in its most direct form: a quoted requirement or spec line, a `file:line`, a command with its actual output, a minimal counterexample, or for external dependencies the evidence source and level (per the brief's evidence ranking) or lack of a stable interface.
+- Evidence in its most direct form: a quoted requirement or spec line, a `file:line`, a command with its actual output, a realistic minimal counterexample grounded in supported inputs, or for external dependencies the evidence source and level (per the brief's evidence ranking) or lack of a stable interface.
 
 ## Non-blocking findings
 
-Concrete costs or risks that do not prevent acceptance (`{{reviewer_name}}-N1`, ...). Give the same evidence as above, explaining why acceptance still holds. Omit speculative hardening and preferences.
+Realistic, concrete costs or risks that do not prevent acceptance (`{{reviewer_name}}-N1`, ...). Give the same practical reachability and evidence as above, explaining why acceptance still holds. Omit contrived inputs, practically unreachable edge cases, speculative hardening, and preferences.
 
 ## Items to confirm
 
